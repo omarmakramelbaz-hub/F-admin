@@ -18,6 +18,7 @@ BACKGROUND = (9, 19, 32)
 DENSITIES = {"mdpi": Decimal("1"), "hdpi": Decimal("1.5"), "xhdpi": Decimal("2"), "xxhdpi": Decimal("3"), "xxxhdpi": Decimal("4")}
 APP_ICONS = PurePosixPath("ios/Runner/Assets.xcassets/AppIcon.appiconset")
 LAUNCH_IMAGES = PurePosixPath("ios/Runner/Assets.xcassets/LaunchImage.imageset")
+SPLASH = "dashboard-splash.png"
 SAFE_FILENAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._@-]*\.png$", re.IGNORECASE)
 
 
@@ -120,6 +121,15 @@ def generate(root, source_path):
         require(original.width == original.height and 512 <= original.width <= 8192, "GO source must be a square PNG between 512 and 8192 pixels")
         original.load()
         source = original.convert("RGBA")
+    # The launch screens show the GO mark alone on the dark background; without that file they use the icon.
+    splash_path = source_path.with_name(SPLASH)
+    splash = source
+    if splash_path.exists():
+        require(splash_path.is_file() and not splash_path.is_symlink(), "The GO splash mark must be a regular file")
+        with Image.open(splash_path) as mark:
+            require(mark.format == "PNG" and mark.width == mark.height and 512 <= mark.width <= 8192, "GO splash mark must be a square PNG between 512 and 8192 pixels")
+            mark.load()
+            splash = mark.convert("RGBA")
 
     catalogs = {}
     plan = {}
@@ -164,7 +174,8 @@ def generate(root, source_path):
     import io
     for relative, (canvas_size, content_size) in plan.items():
         output = io.BytesIO()
-        render(source, canvas_size, content_size).save(output, format="PNG", compress_level=9, optimize=False)
+        image = splash if relative.name == "android12splash.png" or relative.parent == LAUNCH_IMAGES else source
+        render(image, canvas_size, content_size).save(output, format="PNG", compress_level=9, optimize=False)
         atomic_bytes(root, relative, output.getvalue())
     for relative, contents in catalogs.items():
         atomic_bytes(root, relative, (json.dumps(contents, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
