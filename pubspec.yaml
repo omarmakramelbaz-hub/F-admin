@@ -2,7 +2,7 @@ name: web_view
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.14+17
+version: 1.0.15+18
 
 environment:
   sdk: ^3.6.0
@@ -26,10 +26,10 @@ flutter:
 
 flutter_native_splash:
   color: "#091320"
-  image: assets/dashboard-icon.png
+  image: assets/dashboard-splash.png
   android_12:
     color: "#091320"
-    image: assets/dashboard-icon.png
+    image: assets/dashboard-splash.png
   android: true
   ios: true
   color_android: "#091320"
